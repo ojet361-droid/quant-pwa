@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="QuantEdge"/>
+<meta name="theme-color" content="#030508"/>
+<link rel="manifest" href="manifest.json"/>
+<title>QuantEdge Pro</title>
+<style>
+:root{
+  --bg:#030508;--bg2:#070e18;--bg3:#0b1624;--bg4:#0f1e30;
+  --border:#112030;--border2:#1a3050;
+  --c1:#00d4ff;--c2:#0066ff;--c3:#00ff88;--c4:#ff3a6e;--c5:#ffaa00;
+  --tx:#c0d4e8;--tx2:#6a8aa8;--tx3:#2a4a68;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+  font-size:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--tx);
+  font-family:'SF Mono','Courier New',monospace}
+#app{display:flex;flex-direction:column;height:100%;
+  padding-top:var(--safe-top);padding-bottom:var(--safe-bot)}
+
+/* ── Header ── */
+.hdr{display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;background:var(--bg2);border-bottom:1px solid var(--border);
+  flex-shrink:0}
+.hdr-logo{display:flex;align-items:center;gap:8px}
+.hdr-icon{width:30px;height:30px;border-radius:8px;
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  display:flex;align-items:center;justify-content:center;font-size:16px}
+.hdr-title{font-size:13px;font-weight:700;color:#fff;letter-spacing:2px}
+.hdr-sub{font-size:8px;color:var(--tx3);letter-spacing:3px;margin-top:1px}
+.live-badge{display:flex;align-items:center;gap:5px;
+  background:rgba(0,255,136,.07);border:1px solid rgba(0,255,136,.2);
+  padding:3px 8px;border-radius:20px;font-size:9px;color:var(--c3)}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--c3);
+  animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ── Nav bar ── */
+.nav{display:flex;background:var(--bg2);border-top:1px solid var(--border);
+  flex-shrink:0;padding-bottom:2px}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;
+  padding:8px 4px;gap:3px;cursor:pointer;transition:all .2s;border:none;
+  background:transparent;color:var(--tx2);font-family:inherit}
+.nav-btn.active{color:var(--c1)}
+.nav-btn .ni{font-size:18px}
+.nav-btn .nl{font-size:9px;letter-spacing:.5px}
+.nav-bar-line{position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:20px;height:2px;background:var(--c1);border-radius:1px}
+
+/* ── Scroll area ── */
+.page{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:12px 14px 16px;display:none}
+.page.active{display:block}
+
+/* ── Cards ── */
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;
+  padding:12px 14px;margin-bottom:10px}
+.card-title{font-size:9px;color:var(--tx3);letter-spacing:2px;margin-bottom:8px;
+  text-transform:uppercase}
+
+/* ── Price header ── */
+.price-hero{text-align:center;padding:6px 0 10px}
+.price-sym{font-size:11px;color:var(--tx2);letter-spacing:3px;margin-bottom:4px}
+.price-val{font-size:36px;font-weight:700;color:#fff;letter-spacing:-1px}
+.price-chg{display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-top:6px}
+.price-chg.up{background:rgba(0,255,136,.1);color:var(--c3)}
+.price-chg.dn{background:rgba(255,58,110,.1);color:var(--c4)}
+
+/* ── Symbol tabs ── */
+.sym-tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;
+  -webkit-overflow-scrolling:touch;padding-bottom:2px}
+.sym-tab{flex-shrink:0;padding:5px 14px;border-radius:20px;font-size:11px;
+  border:1px solid var(--border2);color:var(--tx2);cursor:pointer;
+  background:transparent;font-family:inherit;transition:all .2s}
+.sym-tab.active{background:rgba(0,212,255,.1);border-color:var(--c1);color:var(--c1)}
+
+/* ── Mini chart canvas ── */
+.chart-wrap{position:relative;width:100%;height:100px;margin:6px 0}
+canvas.spark{width:100%;height:100%;display:block}
+
+/* ── Stat grid ── */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat-grid.four{grid-template-columns:1fr 1fr 1fr 1fr}
+.stat-box{background:var(--bg4);border-radius:8px;padding:10px}
+.stat-lbl{font-size:8px;color:var(--tx3);letter-spacing:1px;margin-bottom:5px}
+.stat-val{font-size:15px;font-weight:700}
+.stat-sub{font-size:9px;color:var(--tx2);margin-top:3px}
+.green{color:var(--c3)}.red{color:var(--c4)}.blue{color:var(--c1)}.amber{color:var(--c5)}
+.white{color:#fff}
+
+/* ── Signal pill ── */
+.signal-pill{display:inline-flex;align-items:center;gap:5px;
+  padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;
+  letter-spacing:1px}
+.signal-pill.buy{background:rgba(0,255,136,.12);border:1px solid rgba(0,255,136,.3);color:var(--c3)}
+.signal-pill.sell{background:rgba(255,58,110,.12);border:1px solid rgba(255,58,110,.3);color:var(--c4)}
+.signal-pill.hold{background:rgba(255,170,0,.1);border:1px solid rgba(255,170,0,.25);color:var(--c5)}
+
+/* ── Indicator row ── */
+.ind-row{display:flex;align-items:center;justify-content:space-between;
+  padding:8px 0;border-bottom:1px solid var(--border)}
+.ind-row:last-child{border-bottom:none}
+.ind-name{font-size:11px;color:var(--tx2)}
+.ind-val{font-size:12px;font-weight:600}
+.ind-bar-wrap{flex:1;height:3px;background:var(--bg4);border-radius:2px;margin:0 10px}
+.ind-bar{height:100%;border-radius:2px;transition:width .5s}
+
+/* ── Strategy selector ── */
+.strat-item{display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-radius:10px;margin-bottom:6px;cursor:pointer;
+  border:1px solid var(--border);background:var(--bg4);transition:all .2s}
+.strat-item.active{border-color:rgba(0,212,255,.4);background:rgba(0,212,255,.06)}
+.strat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.strat-info{flex:1}
+.strat-name{font-size:12px;color:var(--tx);font-weight:600}
+.strat-desc{font-size:9px;color:var(--tx2);margin-top:2px;line-height:1.4}
+.strat-badge{font-size:9px;padding:2px 7px;border-radius:10px;
+  background:rgba(0,212,255,.1);color:var(--c1);border:1px solid rgba(0,212,255,.2)}
+
+/* ── Params ── */
+.param-row{display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;border-bottom:1px solid var(--border)}
+.param-row:last-child{border-bottom:none}
+.param-lbl{font-size:11px;color:var(--tx2);flex:1}
+.param-val{font-size:12px;color:var(--c1);font-weight:600;width:50px;text-align:right;margin-right:8px}
+input[type=range]{-webkit-appearance:none;width:90px;height:2px;
+  background:var(--border2);border-radius:1px;outline:none;flex-shrink:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;
+  width:14px;height:14px;border-radius:50%;background:var(--c1);cursor:pointer}
+
+/* ── Run button ── */
+.run-btn{width:100%;padding:14px;border-radius:12px;border:none;
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  color:#000;font-size:14px;font-weight:800;letter-spacing:2px;
+  cursor:pointer;font-family:inherit;transition:all .2s;margin-top:4px}
+.run-btn:active{transform:scale(.97);opacity:.9}
+.run-btn:disabled{background:var(--bg4);color:var(--tx3);cursor:default}
+
+/* ── Results metric big ── */
+.result-hero{text-align:center;padding:10px 0 14px}
+.result-return{font-size:48px;font-weight:800;letter-spacing:-2px}
+.result-lbl{font-size:10px;color:var(--tx2);letter-spacing:2px;margin-top:2px}
+
+/* ── Trade list ── */
+.trade-row{display:flex;align-items:center;justify-content:space-between;
+  padding:9px 0;border-bottom:1px solid var(--border)}
+.trade-row:last-child{border-bottom:none}
+.trade-side{font-size:9px;font-weight:700;letter-spacing:1px;
+  padding:2px 7px;border-radius:4px}
+.trade-side.long{background:rgba(0,255,136,.12);color:var(--c3)}
+.trade-side.short{background:rgba(255,58,110,.12);color:var(--c4)}
+.trade-price{font-size:11px;color:var(--tx2)}
+.trade-pnl{font-size:12px;font-weight:700}
+
+/* ── OKX section ── */
+.okx-step{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.okx-step:last-child{border-bottom:none}
+.step-num{width:22px;height:22px;border-radius:50%;
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:800;color:#000;flex-shrink:0;margin-top:1px}
+.step-body{flex:1}
+.step-title{font-size:12px;font-weight:600;color:#fff;margin-bottom:3px}
+.step-desc{font-size:10px;color:var(--tx2);line-height:1.6}
+.step-code{background:var(--bg);border:1px solid var(--border2);border-radius:6px;
+  padding:8px 10px;margin-top:6px;font-size:10px;color:var(--c1);
+  overflow-x:auto;white-space:pre;-webkit-overflow-scrolling:touch;line-height:1.6}
+.copy-btn{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:6px;
+  background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.2);
+  color:var(--c1);font-size:10px;cursor:pointer;font-family:inherit}
+
+/* ── Warning box ── */
+.warn-box{background:rgba(255,170,0,.06);border:1px solid rgba(255,170,0,.2);
+  border-radius:10px;padding:12px 14px;margin-bottom:10px;
+  font-size:10px;color:#ffaa60;line-height:1.7}
+.warn-box.red{background:rgba(255,58,110,.06);border-color:rgba(255,58,110,.2);color:#ff7090}
+.warn-box strong{display:block;font-size:11px;margin-bottom:4px}
+
+/* ── Toast ── */
+#toast{position:fixed;bottom:calc(70px + var(--safe-bot));left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:rgba(0,255,136,.15);border:1px solid rgba(0,255,136,.3);
+  color:var(--c3);padding:8px 20px;border-radius:20px;font-size:11px;
+  opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;z-index:999}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── Install banner ── */
+#install-banner{background:linear-gradient(90deg,rgba(0,102,255,.15),rgba(0,212,255,.1));
+  border:1px solid rgba(0,212,255,.2);border-radius:10px;padding:10px 14px;
+  margin-bottom:10px;display:flex;align-items:center;gap:10px}
+#install-banner .ib-text{flex:1;font-size:10px;color:var(--tx);line-height:1.5}
+#install-banner .ib-close{color:var(--tx3);font-size:16px;cursor:pointer;padding:4px}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.page.active .card{animation:fadeIn .25s ease both}
+.page.active .card:nth-child(2){animation-delay:.05s}
+.page.active .card:nth-child(3){animation-delay:.1s}
+.page.active .card:nth-child(4){animation-delay:.15s}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Header -->
+  <div class="hdr">
+    <div class="hdr-logo">
+      <div class="hdr-icon">⚡</div>
+      <div>
+        <div class="hdr-title">QUANTEDGE</div>
+        <div class="hdr-sub">PRO · ALGO TRADING</div>
+      </div>
+    </div>
+    <div class="live-badge"><span class="live-dot"></span>LIVE</div>
+  </div>
+
+  <!-- Pages -->
+  <div class="page active" id="p-market">
+
+    <div id="install-banner">
+      <div style="font-size:20px">📲</div>
+      <div class="ib-text"><strong style="color:var(--c1)">添加到主屏幕</strong><br>
+        点击 Safari 底部分享按钮 → 「添加到主屏幕」即可像 App 一样使用</div>
+      <div class="ib-close" onclick="this.parentElement.style.display='none'">×</div>
+    </div>
+
+    <!-- Symbol selector -->
+    <div class="sym-tabs" id="sym-tabs"></div>
+
+    <!-- Price hero -->
+    <div class="card">
+      <div class="price-hero">
+        <div class="price-sym" id="ph-sym">BTC/USDT</div>
+        <div class="price-val" id="ph-price">—</div>
+        <div id="ph-chg" class="price-chg up">—</div>
+      </div>
+      <div class="chart-wrap"><canvas id="price-chart" class="spark"></canvas></div>
+      <div class="stat-grid four" style="margin-top:8px">
+        <div class="stat-box"><div class="stat-lbl">24H HIGH</div><div class="stat-val white" id="s-high">—</div></div>
+        <div class="stat-box"><div class="stat-lbl">24H LOW</div><div class="stat-val white" id="s-low">—</div></div>
+        <div class="stat-box"><div class="stat-lbl">OPEN</div><div class="stat-val white" id="s-open">—</div></div>
+        <div class="stat-box"><div class="stat-lbl">VOLUME</div><div class="stat-val blue" id="s-vol">—</div></div>
+      </div>
+    </div>
+
+    <!-- Indicators -->
+    <div class="card">
+      <div class="card-title">技术指标</div>
+      <div id="ind-rows"></div>
+    </div>
+
+    <!-- Signal -->
+    <div class="card">
+      <div class="card-title">综合交易信号</div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div id="sig-pill" class="signal-pill hold">— HOLD —</div>
+        <div style="font-size:9px;color:var(--tx3);text-align:right">多因子共识<br>≥2指标触发</div>
+      </div>
+      <div style="margin-top:10px;font-size:10px;color:var(--tx2);line-height:1.7" id="sig-reason"></div>
+    </div>
+  </div>
+
+  <!-- Strategy page -->
+  <div class="page" id="p-strategy">
+    <div class="card">
+      <div class="card-title">选择策略</div>
+      <div id="strat-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">风控参数</div>
+      <div id="param-rows"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">回测周期</div>
+      <div class="sym-tabs" id="period-tabs" style="margin-bottom:0"></div>
+    </div>
+    <button class="run-btn" id="run-btn" onclick="runBacktest()">▶ 运行回测</button>
+  </div>
+
+  <!-- Results page -->
+  <div class="page" id="p-result">
+    <div id="result-content">
+      <div style="text-align:center;padding:60px 0;color:var(--tx3)">
+        <div style="font-size:36px;margin-bottom:10px">📊</div>
+        <div>请先在「策略」页运行回测</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OKX page -->
+  <div class="page" id="p-okx">
+
+    <div class="warn-box red">
+      <strong>⚠ 实盘风险警告</strong>
+      以下内容仅用于教育目的。接入实盘涉及真实资金风险，建议先用模拟盘（Demo Trading）充分测试后再实盘操作。
+    </div>
+
+    <div class="card">
+      <div class="card-title">欧易 OKX 接入指南</div>
+      <div id="okx-steps"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Python 核心代码</div>
+      <div class="warn-box" style="margin-bottom:8px;font-size:9px">
+        安装依赖：<code style="color:var(--c1)">pip install ccxt pandas ta</code>
+      </div>
+      <div id="code-blocks"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">关键风控规则</div>
+      <div id="risk-rules"></div>
+    </div>
+
+  </div>
+
+  <!-- Nav -->
+  <nav class="nav" id="nav">
+    <button class="nav-btn active" onclick="goPage('market',this)">
+      <span class="ni">📈</span><span class="nl">行情</span>
+    </button>
+    <button class="nav-btn" onclick="goPage('strategy',this)">
+      <span class="ni">⚙️</span><span class="nl">策略</span>
+    </button>
+    <button class="nav-btn" onclick="goPage('result',this)">
+      <span class="ni">🏆</span><span class="nl">回测</span>
+    </button>
+    <button class="nav-btn" onclick="goPage('okx',this)">
+      <span class="ni">🔌</span><span class="nl">接入OKX</span>
+    </button>
+  </nav>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+const SYMBOLS = ['BTC','ETH','SOL','BNB'];
+const BASE_PRICES = {BTC:67000,ETH:3500,SOL:180,BNB:580};
+const VOLS = {BTC:.025,ETH:.032,SOL:.045,BNB:.028};
+
+let state = {
+  sym: 'BTC',
+  candles: {},
+  livePrice: {},
+  strategy: 'COMBINED',
+  period: 90,
+  config: {capital:10000,posSize:.4,stopLoss:4,takeProfit:8,
+           rsiOS:28,rsiOB:72,smFast:9,smSlow:26,fee:.001},
+  backtest: null,
+  tickCount: 0,
+};
+
+// ═══════════════════════════════════════════════════
+//  DATA GENERATION
+// ═══════════════════════════════════════════════════
+function genCandles(sym, days=120) {
+  let p = BASE_PRICES[sym], vol = VOLS[sym];
+  const out = [], now = Date.now();
+  for(let i=days;i>=0;i--) {
+    const chg = (Math.random()-.478)*vol;
+    p = Math.max(p*(1+chg), 0.01);
+    const h = p*(1+Math.random()*vol*.5);
+    const l = p*(1-Math.random()*vol*.5);
+    const o = p*(1+(Math.random()-.5)*vol*.3);
+    out.push({ts:now-i*864e5, o:+o.toFixed(4), h:+h.toFixed(4),
+              l:+l.toFixed(4), c:+p.toFixed(4),
+              v:+(Math.random()*3000+500)*p});
+  }
+  return out;
+}
+
+// ═══════════════════════════════════════════════════
+//  INDICATORS
+// ═══════════════════════════════════════════════════
+function sma(arr, p) {
+  return arr.map((_,i) => i<p-1 ? null :
+    arr.slice(i-p+1,i+1).reduce((a,b)=>a+b,0)/p);
+}
+function ema(arr, p) {
+  const k=2/(p+1); const r=[]; let prev=null;
+  for(let i=0;i<arr.length;i++){
+    if(i<p-1){r.push(null);continue}
+    if(prev===null) prev=arr.slice(0,p).reduce((a,b)=>a+b,0)/p;
+    const v=arr[i]*k+prev*(1-k); r.push(+v.toFixed(6)); prev=v;
+  }
+  return r;
+}
+function rsi(closes, p=14) {
+  const r=Array(p).fill(null);
+  for(let i=p;i<closes.length;i++){
+    let g=0,l=0;
+    for(let j=i-p+1;j<=i;j++){const d=closes[j]-closes[j-1];d>0?g+=d:l-=d}
+    const rs=l===0?100:g/l; r.push(+(100-100/(1+rs)).toFixed(2));
+  }
+  return r;
+}
+function macd(closes) {
+  const e12=ema(closes,12), e26=ema(closes,26);
+  const line=closes.map((_,i)=>e12[i]!=null&&e26[i]!=null?+(e12[i]-e26[i]).toFixed(6):null);
+  const valid=line.filter(v=>v!=null);
+  const sig_raw=ema(valid,9);
+  const offset=line.length-valid.length;
+  const sig=Array(offset).fill(null).concat(sig_raw);
+  const hist=line.map((v,i)=>v!=null&&sig[i]!=null?+(v-sig[i]).toFixed(6):null);
+  return {line,sig,hist};
+}
+function bbands(closes, p=20, mult=2) {
+  const mid=sma(closes,p);
+  return closes.map((_,i)=>{
+    if(mid[i]===null) return {mid:null,up:null,lo:null};
+    const sl=closes.slice(i-p+1,i+1);
+    const std=Math.sqrt(sl.reduce((a,v)=>a+(v-mid[i])**2,0)/p);
+    return {mid:+mid[i].toFixed(4),up:+(mid[i]+mult*std).toFixed(4),lo:+(mid[i]-mult*std).toFixed(4)};
+  });
+}
+function atr(candles, p=14) {
+  const tr=candles.map((c,i)=>i===0?c.h-c.l:
+    Math.max(c.h-c.l,Math.abs(c.h-candles[i-1].c),Math.abs(c.l-candles[i-1].c)));
+  return sma(tr,p);
+}
+
+// ═══════════════════════════════════════════════════
+//  SIGNAL ENGINE
+// ═══════════════════════════════════════════════════
+function computeSignals(candles) {
+  const closes=candles.map(c=>c.c);
+  const rsiV=rsi(closes,14);
+  const macdV=macd(closes);
+  const bb=bbands(closes,20,2);
+  const ema9=ema(closes,9), ema21=ema(closes,21);
+  const atrV=atr(candles,14);
+  const i=closes.length-1;
+
+  const lastRsi=rsiV[i];
+  const macdBull=macdV.line[i]!=null&&macdV.sig[i]!=null&&
+    macdV.line[i-1]!=null&&macdV.sig[i-1]!=null&&
+    macdV.line[i-1]<macdV.sig[i-1]&&macdV.line[i]>macdV.sig[i];
+  const macdBear=macdV.line[i]!=null&&macdV.sig[i]!=null&&
+    macdV.line[i-1]!=null&&macdV.sig[i-1]!=null&&
+    macdV.line[i-1]>macdV.sig[i-1]&&macdV.line[i]<macdV.sig[i];
+  const emaBull=ema9[i]!=null&&ema21[i]!=null&&ema9[i]>ema21[i];
+  const emaCross=ema9[i]!=null&&ema21[i]!=null&&ema9[i-1]!=null&&ema21[i-1]!=null&&
+    ema9[i-1]<ema21[i-1]&&ema9[i]>ema21[i];
+  const bbPct=bb[i].lo!=null?((closes[i]-bb[i].lo)/(bb[i].up-bb[i].lo)*100):50;
+  const atrNow=atrV[i];
+
+  let score=0, reasons=[];
+  if(lastRsi<state.config.rsiOS){score++;reasons.push('RSI超卖('+lastRsi.toFixed(1)+')')}
+  if(lastRsi>state.config.rsiOB){score--;reasons.push('RSI超买('+lastRsi.toFixed(1)+')')}
+  if(macdBull){score++;reasons.push('MACD金叉')}
+  if(macdBear){score--;reasons.push('MACD死叉')}
+  if(emaCross){score++;reasons.push('EMA9上穿EMA21')}
+  if(emaBull&&!emaCross&&score>0){score+=.5}
+  if(bbPct<15){score++;reasons.push('触及布林下轨')}
+  if(bbPct>85){score--;reasons.push('触及布林上轨')}
+
+  const signal = score>=2?'BUY':score<=-2?'SELL':'HOLD';
+  return {signal,score,reasons,rsi:lastRsi,macdLine:macdV.line[i],
+          macdSig:macdV.sig[i],ema9:ema9[i],ema21:ema21[i],
+          bbUp:bb[i].up,bbLo:bb[i].lo,bbPct,atr:atrNow,
+          rsiV,macdV,bb,ema9v:ema9,ema21v:ema21};
+}
+
+// ═══════════════════════════════════════════════════
+//  BACKTEST ENGINE
+// ═══════════════════════════════════════════════════
+function runBacktestEngine(sym, stratId, cfg, days) {
+  const allCandles = state.candles[sym] || genCandles(sym,days+30);
+  const candles = allCandles.slice(-days-1);
+  const closes = candles.map(c=>c.c);
+
+  const rsiV=rsi(closes,14);
+  const macdV=macd(closes);
+  const ema9v=ema(closes,9), ema21v=ema(closes,21);
+  const bbV=bbands(closes,20,2);
+  const atrV=atr(candles,14);
+
+  const equity=[cfg.capital];
+  const trades=[];
+  let cash=cfg.capital, pos=null;
+
+  for(let i=30;i<candles.length;i++){
+    const p=closes[i];
+    const r=rsiV[i];
+    const ml=macdV.line[i],ms=macdV.sig[i];
+    const mlp=macdV.line[i-1],msp=macdV.sig[i-1];
+    const e9=ema9v[i],e21=ema21v[i],e9p=ema9v[i-1],e21p=ema21v[i-1];
+    const bb=bbV[i];
+    const at=atrV[i];
+
+    // Dynamic stop via ATR
+    const dynStop = at ? (at/p*100*2) : cfg.stopLoss;
+    const stopPct = Math.min(cfg.stopLoss, dynStop);
+
+    // Check exit
+    if(pos){
+      const pnlPct=((p-pos.entry)/pos.entry)*100;
+      if(pnlPct<=-stopPct||pnlPct>=cfg.takeProfit){
+        const rev=pos.qty*p, fee=rev*cfg.fee;
+        const pnl=rev-pos.qty*pos.entry-pos.entryFee-fee;
+        cash+=rev-fee;
+        trades.push({entry:pos.entry,exit:p,qty:pos.qty,pnl,
+          pnlPct,ts:candles[i].ts,exitReason:pnlPct<=-stopPct?'止损':'止盈'});
+        pos=null;
+      }
+    }
+
+    // Compute signal
+    let score=0;
+    if(r!=null){
+      if(r<cfg.rsiOS) score++;
+      if(r>cfg.rsiOB) score--;
+    }
+    if(ml!=null&&ms!=null&&mlp!=null&&msp!=null){
+      if(mlp<msp&&ml>ms) score++;
+      if(mlp>msp&&ml<ms) score--;
+    }
+    if(e9!=null&&e21!=null&&e9p!=null&&e21p!=null){
+      if(e9p<e21p&&e9>e21) score++;
+      if(e9p>e21p&&e9<e21) score--;
+    }
+    if(bb.lo!=null){
+      const pct=(p-bb.lo)/(bb.up-bb.lo)*100;
+      if(pct<15) score++;
+      if(pct>85) score--;
+    }
+
+    let sig=0;
+    if(stratId==='RSI') sig=r!=null?(r<cfg.rsiOS?1:r>cfg.rsiOB?-1:0):0;
+    else if(stratId==='MACD') sig=ml!=null&&ms!=null&&mlp!=null&&msp!=null?
+      (mlp<msp&&ml>ms?1:mlp>msp&&ml<ms?-1:0):0;
+    else if(stratId==='EMA') sig=e9!=null&&e21!=null&&e9p!=null&&e21p!=null?
+      (e9p<e21p&&e9>e21?1:e9p>e21p&&e9<e21?-1:0):0;
+    else if(stratId==='BB') sig=bb.lo!=null?
+      (p<bb.lo?1:p>bb.up?-1:0):0;
+    else sig=score>=2?1:score<=-2?-1:0; // COMBINED
+
+    if(sig===1&&!pos){
+      const spend=cash*cfg.posSize;
+      const qty=spend/p, fee=spend*cfg.fee;
+      pos={entry:p,qty,entryFee:fee,ts:candles[i].ts};
+      cash-=spend+fee;
+    } else if(sig===-1&&pos){
+      const rev=pos.qty*p, fee=rev*cfg.fee;
+      const pnl=rev-pos.qty*pos.entry-pos.entryFee-fee;
+      cash+=rev-fee;
+      trades.push({entry:pos.entry,exit:p,qty:pos.qty,pnl,
+        pnlPct:((p-pos.entry)/pos.entry)*100,ts:candles[i].ts,exitReason:'信号卖出'});
+      pos=null;
+    }
+
+    const port=cash+(pos?pos.qty*p:0);
+    equity.push(port);
+  }
+
+  const fin=equity[equity.length-1];
+  const ret=(fin-cfg.capital)/cfg.capital*100;
+  const wins=trades.filter(t=>t.pnl>0);
+  const losses=trades.filter(t=>t.pnl<=0);
+  const wr=trades.length?wins.length/trades.length*100:0;
+  const avgW=wins.length?wins.reduce((a,t)=>a+t.pnlPct,0)/wins.length:0;
+  const avgL=losses.length?losses.reduce((a,t)=>a+t.pnlPct,0)/losses.length:0;
+  const totalW=wins.reduce((a,t)=>a+t.pnl,0);
+  const totalL=Math.abs(losses.reduce((a,t)=>a+t.pnl,0));
+  const pf=totalL>0?totalW/totalL:wins.length?99:0;
+
+  let peak=equity[0],maxDD=0;
+  equity.forEach(e=>{if(e>peak)peak=e;const dd=(peak-e)/peak*100;if(dd>maxDD)maxDD=dd});
+
+  const dr=equity.slice(1).map((e,i)=>(e-equity[i])/equity[i]);
+  const mu=dr.reduce((a,b)=>a+b,0)/dr.length;
+  const sigma=Math.sqrt(dr.reduce((a,r)=>a+(r-mu)**2,0)/dr.length)||.0001;
+  const sharpe=(mu/sigma)*Math.sqrt(365);
+
+  return {equity,trades,ret,wr,avgW,avgL,pf,maxDD,sharpe,fin,
+    totalTrades:trades.length,wins:wins.length,losses:losses.length};
+}
+
+// ═══════════════════════════════════════════════════
+//  CHART DRAWING
+// ═══════════════════════════════════════════════════
+function drawSparkline(canvasId, data, colorUp='#00d4ff', fill=true) {
+  const canvas = document.getElementById(canvasId);
+  if(!canvas||!data||data.length<2) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio||1;
+  const w = canvas.offsetWidth, h = canvas.offsetHeight;
+  canvas.width = w*dpr; canvas.height = h*dpr;
+  ctx.scale(dpr,dpr);
+  const min=Math.min(...data), max=Math.max(...data), range=max-min||1;
+  const pad=h*.08;
+  const x=i=>(i/(data.length-1))*w;
+  const y=v=>h-pad-(v-min)/range*(h-pad*2);
+  ctx.clearRect(0,0,w,h);
+
+  const isUp = data[data.length-1]>=data[0];
+  const color = isUp?colorUp:'#ff3a6e';
+
+  if(fill){
+    const grad=ctx.createLinearGradient(0,0,0,h);
+    grad.addColorStop(0,isUp?'rgba(0,212,255,.25)':'rgba(255,58,110,.2)');
+    grad.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.beginPath();
+    ctx.moveTo(x(0),h);
+    data.forEach((v,i)=>ctx.lineTo(x(i),y(v)));
+    ctx.lineTo(x(data.length-1),h);
+    ctx.closePath();
+    ctx.fillStyle=grad; ctx.fill();
+  }
+
+  ctx.beginPath();
+  data.forEach((v,i)=>i===0?ctx.moveTo(x(i),y(v)):ctx.lineTo(x(i),y(v)));
+  ctx.strokeStyle=color; ctx.lineWidth=2;
+  ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.stroke();
+}
+
+function drawEquityCurve(canvasId, equity) {
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio||1;
+  const w = canvas.offsetWidth||300, h = canvas.offsetHeight||120;
+  canvas.width = w*dpr; canvas.height = h*dpr;
+  ctx.scale(dpr,dpr);
+
+  const min=Math.min(...equity), max=Math.max(...equity), range=max-min||1;
+  const pad=12;
+  const xp=i=>(i/(equity.length-1))*(w-pad*2)+pad;
+  const yp=v=>h-pad-(v-min)/range*(h-pad*2);
+
+  ctx.clearRect(0,0,w,h);
+
+  // Grid lines
+  ctx.strokeStyle='rgba(255,255,255,.04)'; ctx.lineWidth=1;
+  for(let g=1;g<4;g++){
+    ctx.beginPath();ctx.moveTo(0,h/4*g);ctx.lineTo(w,h/4*g);ctx.stroke();
+  }
+
+  const isUp = equity[equity.length-1]>=equity[0];
+  const grad=ctx.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0,isUp?'rgba(0,212,255,.3)':'rgba(255,58,110,.25)');
+  grad.addColorStop(1,'rgba(0,0,0,0)');
+
+  ctx.beginPath();
+  ctx.moveTo(xp(0),h);
+  equity.forEach((v,i)=>ctx.lineTo(xp(i),yp(v)));
+  ctx.lineTo(xp(equity.length-1),h);
+  ctx.closePath(); ctx.fillStyle=grad; ctx.fill();
+
+  ctx.beginPath();
+  equity.forEach((v,i)=>i===0?ctx.moveTo(xp(i),yp(v)):ctx.lineTo(xp(i),yp(v)));
+  ctx.strokeStyle=isUp?'#00d4ff':'#ff3a6e';
+  ctx.lineWidth=2; ctx.lineJoin='round'; ctx.stroke();
+}
+
+// ═══════════════════════════════════════════════════
+//  UI RENDERING
+// ═══════════════════════════════════════════════════
+function renderSymTabs() {
+  const el = document.getElementById('sym-tabs');
+  el.innerHTML = SYMBOLS.map(s=>
+    `<button class="sym-tab${s===state.sym?' active':''}" onclick="setSym('${s}')">${s}</button>`
+  ).join('');
+}
+
+function renderMarket() {
+  const sym = state.sym;
+  const candles = state.candles[sym];
+  if(!candles) return;
+  const closes = candles.map(c=>c.c);
+  const last = candles[candles.length-1];
+  const live = state.livePrice[sym]||last.c;
+  const prev = candles[candles.length-2]?.c||last.c;
+  const chg = (live-prev)/prev*100;
+
+  document.getElementById('ph-sym').textContent = sym+'/USDT';
+  document.getElementById('ph-price').textContent = fmtUSD(live,sym);
+  const chgEl = document.getElementById('ph-chg');
+  chgEl.textContent = (chg>=0?'▲ +':' ▼ ')+Math.abs(chg).toFixed(2)+'%';
+  chgEl.className = 'price-chg '+(chg>=0?'up':'dn');
+
+  document.getElementById('s-high').textContent = fmtUSD(last.h,sym);
+  document.getElementById('s-low').textContent = fmtUSD(last.l,sym);
+  document.getElementById('s-open').textContent = fmtUSD(last.o,sym);
+  document.getElementById('s-vol').textContent = fmtVol(last.v);
+
+  drawSparkline('price-chart', closes.slice(-60));
+
+  // Indicators
+  const sig = computeSignals(candles);
+  const inds = [
+    {name:'RSI (14)', val:sig.rsi?.toFixed(1)||'—',
+     pct:sig.rsi||50, color:sig.rsi<30?'#00ff88':sig.rsi>70?'#ff3a6e':'#00d4ff',
+     note:sig.rsi<30?'超卖':sig.rsi>70?'超买':'中性'},
+    {name:'EMA 9/21', val:sig.ema9?fmtUSD(sig.ema9,sym):'—',
+     pct:sig.ema9&&sig.ema21?(sig.ema9>sig.ema21?70:30):50,
+     color:sig.ema9>sig.ema21?'#00ff88':'#ff3a6e',
+     note:sig.ema9>sig.ema21?'多头排列':'空头排列'},
+    {name:'MACD', val:sig.macdLine?sig.macdLine.toFixed(2):'—',
+     pct:sig.macdLine&&sig.macdSig?(sig.macdLine>sig.macdSig?65:35):50,
+     color:sig.macdLine>sig.macdSig?'#00ff88':'#ff3a6e',
+     note:sig.macdLine>sig.macdSig?'多头':'空头'},
+    {name:'布林带位置', val:(sig.bbPct?.toFixed(1)||'—')+'%',
+     pct:sig.bbPct||50, color:sig.bbPct<20?'#00ff88':sig.bbPct>80?'#ff3a6e':'#00d4ff',
+     note:sig.bbPct<20?'近下轨':sig.bbPct>80?'近上轨':'中部'},
+  ];
+  document.getElementById('ind-rows').innerHTML = inds.map(ind=>`
+    <div class="ind-row">
+      <div style="width:90px">
+        <div class="ind-name">${ind.name}</div>
+        <div style="font-size:9px;color:var(--tx3);margin-top:2px">${ind.note}</div>
+      </div>
+      <div class="ind-bar-wrap">
+        <div class="ind-bar" style="width:${ind.pct}%;background:${ind.color}"></div>
+      </div>
+      <div class="ind-val" style="color:${ind.color};width:60px;text-align:right">${ind.val}</div>
+    </div>
+  `).join('');
+
+  // Signal
+  const pill = document.getElementById('sig-pill');
+  pill.className = 'signal-pill '+(sig.signal==='BUY'?'buy':sig.signal==='SELL'?'sell':'hold');
+  pill.textContent = sig.signal==='BUY'?'● BUY 买入':sig.signal==='SELL'?'● SELL 卖出':'— HOLD 观望';
+  document.getElementById('sig-reason').innerHTML =
+    sig.reasons.length?'触发因子：'+sig.reasons.map(r=>`<span style="color:var(--c1)">${r}</span>`).join(' · ')
+    :'当前无明确信号，建议观望';
+}
+
+function renderStrategy() {
+  const strategies = [
+    {id:'COMBINED',name:'多因子综合 ★',color:'#00d4ff',
+     desc:'RSI + MACD + EMA + 布林带，≥2因子共振才触发，误报率最低',badge:'推荐'},
+    {id:'EMA',name:'EMA 双均线',color:'#00ff88',
+     desc:'EMA9上穿EMA21买入，下穿卖出，趋势跟踪效果佳'},
+    {id:'MACD',name:'MACD 金叉死叉',color:'#ffaa00',
+     desc:'MACD线金叉信号线买入，死叉卖出'},
+    {id:'RSI',name:'RSI 超买超卖',color:'#ff3a6e',
+     desc:'RSI低于超卖阈值买入，高于超买阈值卖出，适合震荡市'},
+    {id:'BB',name:'布林带突破',color:'#a855f7',
+     desc:'价格触及下轨买入，触及上轨卖出'},
+  ];
+  document.getElementById('strat-list').innerHTML = strategies.map(s=>`
+    <div class="strat-item${s.id===state.strategy?' active':''}" onclick="setStrategy('${s.id}')">
+      <div class="strat-dot" style="background:${s.color}"></div>
+      <div class="strat-info">
+        <div class="strat-name">${s.name}</div>
+        <div class="strat-desc">${s.desc}</div>
+      </div>
+      ${s.badge?`<div class="strat-badge">${s.badge}</div>`:''}
+    </div>
+  `).join('');
+
+  const params = [
+    {key:'capital',label:'初始资金 (USDT)',min:100,max:100000,step:100,fmt:v=>'$'+v.toLocaleString()},
+    {key:'posSize',label:'单次仓位比例',min:.05,max:1,step:.05,fmt:v=>(v*100).toFixed(0)+'%'},
+    {key:'stopLoss',label:'止损比例 (%)',min:.5,max:20,step:.5,fmt:v=>v+'%'},
+    {key:'takeProfit',label:'止盈比例 (%)',min:1,max:50,step:.5,fmt:v=>v+'%'},
+    {key:'rsiOS',label:'RSI 超卖阈值',min:10,max:40,step:1,fmt:v=>v},
+    {key:'rsiOB',label:'RSI 超买阈值',min:60,max:90,step:1,fmt:v=>v},
+    {key:'fee',label:'手续费率',min:.0001,max:.003,step:.0001,fmt:v=>(v*100).toFixed(3)+'%'},
+  ];
+  document.getElementById('param-rows').innerHTML = params.map(p=>`
+    <div class="param-row">
+      <div class="param-lbl">${p.label}</div>
+      <div class="param-val" id="pv-${p.key}">${p.fmt(state.config[p.key])}</div>
+      <input type="range" min="${p.min}" max="${p.max}" step="${p.step}"
+        value="${state.config[p.key]}"
+        oninput="updateParam('${p.key}',this.value,'${p.fmt.toString()}')">
+    </div>
+  `).join('');
+
+  const periods = [30,60,90,180,365];
+  document.getElementById('period-tabs').innerHTML = periods.map(p=>
+    `<button class="sym-tab${p===state.period?' active':''}" onclick="setPeriod(${p})">${p}天</button>`
+  ).join('');
+}
+
+function renderResults() {
+  const r = state.backtest;
+  if(!r){return;}
+  const isPos = r.ret>=0;
+  const retColor = isPos?'var(--c3)':'var(--c4)';
+
+  document.getElementById('result-content').innerHTML = `
+    <div class="card">
+      <div class="result-hero">
+        <div class="result-return" style="color:${retColor}">
+          ${isPos?'+':''}${r.ret.toFixed(2)}%
+        </div>
+        <div class="result-lbl">总收益率 · ${state.period}天回测</div>
+        <div style="font-size:11px;color:var(--tx2);margin-top:6px">
+          $${r.fin.toFixed(2)} 最终净值（初始 $${state.config.capital.toLocaleString()}）
+        </div>
+      </div>
+      <div class="chart-wrap" style="height:120px"><canvas id="eq-chart" class="spark"></canvas></div>
+    </div>
+
+    <div class="stat-grid" style="margin-bottom:10px">
+      ${[
+        {l:'胜率',v:r.wr.toFixed(1)+'%',c:r.wr>=50?'green':'amber',s:r.wins+'胜 '+r.losses+'负'},
+        {l:'最大回撤',v:'-'+r.maxDD.toFixed(1)+'%',c:r.maxDD<10?'green':r.maxDD<20?'amber':'red',s:'历史最大亏损幅度'},
+        {l:'夏普比率',v:r.sharpe.toFixed(2),c:r.sharpe>1.5?'green':r.sharpe>0?'amber':'red',s:'年化风险调整收益'},
+        {l:'盈利因子',v:r.pf>99?'∞':r.pf.toFixed(2),c:r.pf>1.5?'green':r.pf>1?'amber':'red',s:'总盈利/总亏损'},
+        {l:'平均盈利',v:'+'+r.avgW.toFixed(2)+'%',c:'green',s:'盈利交易均值'},
+        {l:'平均亏损',v:r.avgL.toFixed(2)+'%',c:'red',s:'亏损交易均值'},
+        {l:'交易次数',v:r.totalTrades,c:'blue',s:state.period+'天内共'+r.totalTrades+'笔'},
+        {l:'年化收益',v:(r.ret/state.period*365).toFixed(1)+'%',c:r.ret>=0?'green':'red',s:'换算年化（参考）'},
+      ].map(m=>`
+        <div class="stat-box">
+          <div class="stat-lbl">${m.l}</div>
+          <div class="stat-val ${m.c}">${m.v}</div>
+          <div class="stat-sub">${m.s}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="card">
+      <div class="card-title">最近交易记录</div>
+      ${r.trades.length===0?`<div style="text-align:center;padding:20px;color:var(--tx3);font-size:12px">无交易记录</div>`:`
+      ${r.trades.slice(-15).reverse().map((t,i)=>`
+        <div class="trade-row">
+          <div>
+            <div class="trade-side long">LONG</div>
+            <div class="trade-price" style="margin-top:4px">${fmtUSD(t.entry,state.sym)} → ${fmtUSD(t.exit,state.sym)}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="trade-pnl ${t.pnl>=0?'green':'red'}">
+              ${t.pnl>=0?'+':''}${t.pnl.toFixed(2)} USDT
+            </div>
+            <div style="font-size:9px;color:var(--tx3);margin-top:3px">${t.exitReason}</div>
+          </div>
+        </div>
+      `).join('')}
+      `}
+    </div>
+
+    <div class="warn-box" style="font-size:9px">
+      ⚠ 回测结果基于模拟历史数据，不代表真实市场表现。高胜率≠未来盈利，请务必结合风控资金管理。
+    </div>
+  `;
+
+  // Draw equity curve after DOM renders
+  requestAnimationFrame(()=>drawEquityCurve('eq-chart', r.equity));
+}
+
+function renderOKX() {
+  const steps = [
+    {
+      title:'① 注册欧易账号并完成 KYC',
+      desc:'前往 okx.com 注册，完成实名认证（KYC）。建议先开通模拟交易账户充分测试。',
+    },
+    {
+      title:'② 创建 API Key',
+      desc:'登录 → 右上角头像 → API → 创建API。\n权限设置：仅勾选「交易」，不要勾选「提现」！\n记录 API Key、Secret Key、Passphrase。',
+      code:`# 权限配置建议
+权限：✅ 读取  ✅ 交易  ❌ 提现（绝对不开启）
+IP白名单：填入你服务器的固定IP（推荐）
+备注：quant-bot-v1`
+    },
+    {
+      title:'③ 安装 Python 环境',
+      desc:'推荐在云服务器（阿里云/腾讯云 2核2G即可）或本地 Mac/PC 上运行。',
+      code:`# 安装依赖
+pip install ccxt pandas ta python-dotenv
+
+# 创建配置文件 .env（不要上传到GitHub！）
+OKX_API_KEY=你的API_KEY
+OKX_SECRET=你的SECRET_KEY
+OKX_PASSPHRASE=你的Passphrase
+OKX_SANDBOX=true  # 先设为true用模拟盘测试`
+    },
+    {
+      title:'④ 运行策略机器人',
+      desc:'将下方完整代码保存为 bot.py 后运行，或用 nohup 挂后台。',
+    },
+    {
+      title:'⑤ 模拟盘测试 → 小额实盘',
+      desc:'流程：模拟盘跑2周以上 → 确认逻辑正确 → 将 OKX_SANDBOX 改为 false → 用极小仓位（$50以内）实盘验证 → 逐步增仓。',
+    },
+  ];
+
+  document.getElementById('okx-steps').innerHTML = steps.map((s,i)=>`
+    <div class="okx-step">
+      <div class="step-num">${i+1}</div>
+      <div class="step-body">
+        <div class="step-title">${s.title}</div>
+        <div class="step-desc">${s.desc}</div>
+        ${s.code?`<div class="step-code">${s.code}</div>`:''}
+      </div>
+    </div>
+  `).join('');
+
+  const codes = [
+    {title:'完整策略机器人 bot.py', code:`import ccxt, time, os, ta
+import pandas as pd
+from dotenv import load_dotenv
+from datetime import datetime
+
+load_dotenv()
+
+# ── 初始化交易所连接 ──────────────
+exchange = ccxt.okx({
+    'apiKey':     os.getenv('OKX_API_KEY'),
+    'secret':     os.getenv('OKX_SECRET'),
+    'password':   os.getenv('OKX_PASSPHRASE'),
+    'sandbox':    os.getenv('OKX_SANDBOX','true')=='true',
+    'enableRateLimit': True,
+})
+
+# ── 策略参数 ──────────────────────
+SYMBOL      = 'BTC/USDT'
+TIMEFRAME   = '1h'          # 1小时K线
+POSITION    = 0.3           # 每次仓位30%
+STOP_LOSS   = 0.04          # 止损4%
+TAKE_PROFIT = 0.08          # 止盈8%
+RSI_OS      = 30            # RSI超卖
+RSI_OB      = 70            # RSI超买
+MAX_LOSS_DAY = 0.05         # 每日最大亏损5%
+
+position = None
+daily_start_balance = None
+
+def log(msg):
+    print(f"[{datetime.now():%H:%M:%S}] {msg}")
+
+def get_balance():
+    b = exchange.fetch_balance()
+    return b['USDT']['free']
+
+def get_ohlcv():
+    bars = exchange.fetch_ohlcv(SYMBOL, TIMEFRAME, limit=100)
+    df = pd.DataFrame(bars, columns=['ts','open','high','low','close','vol'])
+    return df
+
+def compute_signals(df):
+    df['rsi']    = ta.momentum.RSIIndicator(df['close'],14).rsi()
+    df['ema9']   = ta.trend.EMAIndicator(df['close'],9).ema_indicator()
+    df['ema21']  = ta.trend.EMAIndicator(df['close'],21).ema_indicator()
+    macd_obj     = ta.trend.MACD(df['close'])
+    df['macd']   = macd_obj.macd()
+    df['macd_s'] = macd_obj.macd_signal()
+    bb           = ta.volatility.BollingerBands(df['close'],20,2)
+    df['bb_up']  = bb.bollinger_hband()
+    df['bb_lo']  = bb.bollinger_lband()
+    return df
+
+def get_signal(df):
+    r = df.iloc[-1]
+    p = df.iloc[-2]
+    score = 0
+    if r.rsi < RSI_OS: score += 1
+    if r.rsi > RSI_OB: score -= 1
+    if p.macd < p.macd_s and r.macd > r.macd_s: score += 1
+    if p.macd > p.macd_s and r.macd < r.macd_s: score -= 1
+    if p.ema9 < p.ema21 and r.ema9 > r.ema21: score += 1
+    if p.ema9 > p.ema21 and r.ema9 < r.ema21: score -= 1
+    if r.close < r.bb_lo: score += 1
+    if r.close > r.bb_up: score -= 1
+    return 'BUY' if score>=2 else 'SELL' if score<=-2 else 'HOLD'
+
+def main():
+    global position, daily_start_balance
+    log("🚀 QuantEdge Bot 启动")
+    daily_start_balance = get_balance()
+
+    while True:
+        try:
+            balance = get_balance()
+            df = compute_signals(get_ohlcv())
+            price = df.iloc[-1].close
+            signal = get_signal(df)
+            log(f"价格:{price:.2f} 信号:{signal} 余额:{balance:.2f}U")
+
+            # 每日止损检查
+            daily_loss=(balance-daily_start_balance)/daily_start_balance
+            if daily_loss < -MAX_LOSS_DAY:
+                log("⛔ 触发每日最大亏损限制，今日停止交易")
+                time.sleep(3600); continue
+
+            # 开仓
+            if signal=='BUY' and position is None:
+                amount = balance * POSITION / price
+                order = exchange.create_market_buy_order(SYMBOL, amount)
+                position = {'entry':price,'qty':amount,
+                           'stop':price*(1-STOP_LOSS),
+                           'tp':price*(1+TAKE_PROFIT)}
+                log(f"✅ 买入 {amount:.6f} BTC @ {price:.2f}")
+
+            # 平仓
+            elif position:
+                hit_stop = price <= position['stop']
+                hit_tp   = price >= position['tp']
+                if signal=='SELL' or hit_stop or hit_tp:
+                    reason = '止损' if hit_stop else '止盈' if hit_tp else '信号'
+                    exchange.create_market_sell_order(SYMBOL, position['qty'])
+                    pnl=(price-position['entry'])/position['entry']*100
+                    log(f"{'🔴' if pnl<0 else '🟢'} 卖出({reason}) PnL:{pnl:+.2f}%")
+                    position = None
+
+            time.sleep(60)  # 每分钟检查一次
+
+        except Exception as e:
+            log(f"❌ 错误: {e}")
+            time.sleep(30)
+
+if __name__ == '__main__':
+    main()`
+    },
+    {title:'后台运行命令（Linux/Mac）',code:`# 后台挂起运行
+nohup python bot.py > bot.log 2>&1 &
+
+# 查看日志
+tail -f bot.log
+
+# 停止机器人（先查PID）
+ps aux | grep bot.py
+kill <PID>`}
+  ];
+
+  document.getElementById('code-blocks').innerHTML = codes.map(c=>`
+    <div style="margin-bottom:12px">
+      <div style="font-size:10px;color:var(--tx2);margin-bottom:6px">${c.title}</div>
+      <div class="step-code">${c.code}</div>
+      <button class="copy-btn" onclick="copyCode(\`${c.code.replace(/`/g,'\\`')}\`)">复制代码</button>
+    </div>
+  `).join('');
+
+  const risks = [
+    {icon:'🔐',title:'API 安全',desc:'绝不开启提现权限；API Key 存放在 .env 文件，不上传 GitHub'},
+    {icon:'💰',title:'仓位控制',desc:'单笔仓位不超过总资金30%；同时最多持有1个仓位'},
+    {icon:'🛑',title:'每日止损',desc:'单日亏损超过5%自动停止，次日复盘后再开启'},
+    {icon:'📊',title:'先模拟再实盘',desc:'模拟盘稳定运行2周以上，交易次数>20次，胜率>50%后才上实盘'},
+    {icon:'⚠️',title:'永远不要梭哈',desc:'任何策略都有亏损期，用亏了也不影响生活的资金去测试'},
+  ];
+  document.getElementById('risk-rules').innerHTML = risks.map(r=>`
+    <div class="okx-step">
+      <div style="font-size:18px;flex-shrink:0;width:28px;margin-top:2px">${r.icon}</div>
+      <div class="step-body">
+        <div class="step-title">${r.title}</div>
+        <div class="step-desc">${r.desc}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════
+//  ACTIONS
+// ═══════════════════════════════════════════════════
+function setSym(sym) {
+  state.sym = sym;
+  renderSymTabs();
+  renderMarket();
+}
+
+function setStrategy(id) {
+  state.strategy = id;
+  renderStrategy();
+}
+
+function setPeriod(p) {
+  state.period = p;
+  renderStrategy();
+}
+
+function updateParam(key, val, fmtStr) {
+  state.config[key] = +val;
+  const fmt = new Function('v','return ('+fmtStr+')(v)');
+  const el = document.getElementById('pv-'+key);
+  if(el) el.textContent = fmt(+val);
+}
+
+function goPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('p-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='strategy') renderStrategy();
+  if(name==='okx') renderOKX();
+  if(name==='result') renderResults();
+}
+
+function runBacktest() {
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ 计算中...';
+  setTimeout(()=>{
+    state.backtest = runBacktestEngine(
+      state.sym, state.strategy, state.config, state.period
+    );
+    btn.disabled = false;
+    btn.textContent = '▶ 运行回测';
+    showToast('回测完成！查看结果 →');
+    // auto switch
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('p-result').classList.add('active');
+    document.querySelectorAll('.nav-btn')[2].classList.add('active');
+    renderResults();
+  }, 400);
+}
+
+function copyCode(text) {
+  if(navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(()=>showToast('代码已复制 ✓'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('代码已复制 ✓');
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+// ═══════════════════════════════════════════════════
+//  FORMAT HELPERS
+// ═══════════════════════════════════════════════════
+function fmtUSD(n, sym) {
+  if(n==null||isNaN(n)) return '—';
+  const decimals = sym==='BTC'?2:sym==='ETH'?2:sym==='SOL'?3:2;
+  return '$'+n.toLocaleString('en-US',{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
+}
+function fmtVol(v) {
+  if(!v) return '—';
+  if(v>1e9) return (v/1e9).toFixed(2)+'B';
+  if(v>1e6) return (v/1e6).toFixed(2)+'M';
+  return v.toFixed(0);
+}
+
+// ═══════════════════════════════════════════════════
+//  LIVE PRICE TICK
+// ═══════════════════════════════════════════════════
+function tick() {
+  SYMBOLS.forEach(s=>{
+    const v=VOLS[s];
+    const cur=state.livePrice[s]||BASE_PRICES[s];
+    state.livePrice[s]=+(cur*(1+(Math.random()-.499)*v*.3)).toFixed(4);
+  });
+  state.tickCount++;
+  // Push to candles every ~10 ticks
+  if(state.tickCount%10===0) {
+    SYMBOLS.forEach(s=>{
+      const c=state.candles[s];
+      if(!c) return;
+      const last=c[c.length-1];
+      const p=state.livePrice[s];
+      c.push({ts:Date.now(),o:last.c,h:Math.max(last.c,p),
+              l:Math.min(last.c,p),c:p,v:+(Math.random()*1000+200)*p});
+      if(c.length>400) c.shift();
+    });
+  }
+  const activePage=document.querySelector('.page.active')?.id;
+  if(activePage==='p-market') renderMarket();
+}
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+(function init(){
+  SYMBOLS.forEach(s=>{
+    state.candles[s]=genCandles(s,120);
+    state.livePrice[s]=state.candles[s].slice(-1)[0].c;
+  });
+  renderSymTabs();
+  renderMarket();
+  setInterval(tick, 900);
+
+  // PWA service worker
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
